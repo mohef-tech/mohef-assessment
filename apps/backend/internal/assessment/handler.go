@@ -120,3 +120,20 @@ func (h *Handler) Publish(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "published"})
 }
+
+type resultReleaseRequest struct {
+	ResultReleaseAt *time.Time `json:"result_release_at"`
+}
+
+func (h *Handler) SetResultRelease(c *gin.Context) {
+	var req resultReleaseRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.service.SetResultRelease(c.Request.Context(), c.Param("id"), req.ResultReleaseAt); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "result visibility updated"})
+}

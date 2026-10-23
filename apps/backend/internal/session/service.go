@@ -172,3 +172,44 @@ func (s *Service) Submit(ctx context.Context, sessionID, userID string) (*Submit
 	}
 	return s.doSubmit(ctx, sessionID)
 }
+
+func (s *Service) ListMine(ctx context.Context, userID string) ([]MyAssessment, error) {
+	return s.repo.ListMyAssessments(ctx, userID)
+}
+
+type ResultView struct {
+	Status    Status     `json:"status"`
+	Visible   bool       `json:"visible"`
+	ReleaseAt *time.Time `json:"release_at,omitempty"`
+	Score     *float64   `json:"score,omitempty"`
+	Passed    *bool      `json:"passed,omitempty"`
+}
+
+func (s *Service) GetResult(ctx context.Context, sessionID, userID string) (*ResultView, error) {
+	sess, err := s.getOwnedSession(ctx, sessionID, userID)
+	if err != nil {
+		return nil, err
+	}
+	sess, err = s.autoSubmitIfExpired(ctx, sess)
+	if err != nil {
+		return nil, err
+	}
+
+	view := &ResultView{Status: sess.Status}
+	if sess.Status != StatusSubmitted {
+		return view, nil
+	}
+
+	releaseAt, err := s.repo.GetResultReleaseAt(ctx, sess.AssessmentID)
+	if err != nil {
+		return nil, err
+	}
+	if releaseAt == nil || !time.Now().Before(*releaseAt) {
+		view.Visible = true
+		view.Score = sess.Score
+		view.Passed = sess.Passed
+	} else {
+		view.ReleaseAt = releaseAt
+	}
+	return view, nil
+}

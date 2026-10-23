@@ -123,6 +123,7 @@ func main() {
 	aGroup.POST("/:id/participants", assessmentHandler.AddParticipants)
 	aGroup.GET("/:id/participants", assessmentHandler.ListParticipants)
 	aGroup.POST("/:id/publish", auth.RequireRole("administrator"), assessmentHandler.Publish)
+	aGroup.PUT("/:id/result-release", auth.RequireRole("administrator"), assessmentHandler.SetResultRelease)
 	aGroup.GET("/:id/report", reportingHandler.GetReport)
 
 	sessionGroup := r.Group("/")
@@ -131,6 +132,8 @@ func main() {
 	sessionGroup.GET("/sessions/:sessionId/questions", sessionHandler.GetQuestions)
 	sessionGroup.PUT("/sessions/:sessionId/answers/:questionId", sessionHandler.SaveAnswer)
 	sessionGroup.POST("/sessions/:sessionId/submit", sessionHandler.Submit)
+	sessionGroup.GET("/my/assessments", sessionHandler.ListMine)
+	sessionGroup.GET("/sessions/:sessionId/result", sessionHandler.GetResult)
 
 	auditGroup := r.Group("/audit-logs")
 	auditGroup.Use(auth.RequireAuth(cfg.JWTSecret), auth.RequireRole("administrator"))

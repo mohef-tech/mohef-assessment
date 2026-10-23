@@ -23,13 +23,26 @@ type Session struct {
 
 // SessionQuestion: soal dalam urutan tampilan untuk sesi ini (soal & opsi sudah teracak)
 type SessionQuestion struct {
-	QuestionID   string   `json:"question_id"`
-	QuestionText string   `json:"question_text"`
-	Options      []string `json:"options"` // sudah dalam urutan tampilan teracak
-	DisplayOrder int      `json:"display_order"`
+	QuestionID           string   `json:"question_id"`
+	QuestionText         string   `json:"question_text"`
+	Options              []string `json:"options"` // sudah dalam urutan tampilan teracak
+	DisplayOrder         int      `json:"display_order"`
+	SelectedDisplayIndex *int     `json:"selected_display_index"`
 }
 
 type Answer struct {
 	QuestionID           string `json:"question_id"`
 	SelectedDisplayIndex *int   `json:"selected_display_index"`
+}
+
+type MyAssessment struct {
+	ID              string     `json:"id"`
+	Title           string     `json:"title"`
+	QuestionCount   int        `json:"question_count"`
+	DurationMinutes int        `json:"duration_minutes"`
+	StartTime       time.Time  `json:"start_time"`
+	EndTime         time.Time  `json:"end_time"`
+	SessionID       *string    `json:"session_id,omitempty"`
+	SessionStatus   string     `json:"session_status"`
+	ExpiresAt       *time.Time `json:"expires_at,omitempty"`
 }

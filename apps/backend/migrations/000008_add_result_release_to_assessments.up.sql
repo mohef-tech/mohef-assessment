@@ -1,0 +1,1 @@
+ALTER TABLE assessments ADD COLUMN result_release_at TIMESTAMPTZ;

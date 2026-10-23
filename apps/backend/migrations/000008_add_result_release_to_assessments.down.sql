@@ -1,0 +1,1 @@
+ALTER TABLE assessments DROP COLUMN result_release_at;

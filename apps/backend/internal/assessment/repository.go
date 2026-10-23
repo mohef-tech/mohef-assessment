@@ -2,6 +2,7 @@ package assessment
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -140,6 +141,17 @@ func (r *Repository) CountParticipants(ctx context.Context, assessmentID string)
 	var count int
 	err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM assessment_participants WHERE assessment_id = $1`, assessmentID).Scan(&count)
 	return count, err
+}
+
+func (r *Repository) SetResultRelease(ctx context.Context, id string, releaseAt *time.Time) error {
+	tag, err := r.pool.Exec(ctx, `UPDATE assessments SET result_release_at = $1, updated_at = now() WHERE id = $2`, releaseAt, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrAssessmentNotFound
+	}
+	return nil
 }
 
 type pgxBatchWrapper struct{}

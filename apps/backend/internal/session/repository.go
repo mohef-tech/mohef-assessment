@@ -178,9 +178,10 @@ func (r *Repository) CreateSession(ctx context.Context, assessmentID, userID str
 
 func (r *Repository) GetSessionQuestions(ctx context.Context, sessionID string) ([]SessionQuestion, error) {
 	query := `
-		SELECT sq.question_id, v.question_text, v.options, sq.option_order, sq.display_order
+		SELECT sq.question_id, v.question_text, v.options, sq.option_order, sq.display_order, sa.selected_display_index
 		FROM session_questions sq
 		JOIN question_versions v ON v.id = sq.question_version_id
+		LEFT JOIN session_answers sa ON sa.session_id = sq.session_id AND sa.question_id = sq.question_id
 		WHERE sq.session_id = $1
 		ORDER BY sq.display_order
 	`
@@ -194,7 +195,7 @@ func (r *Repository) GetSessionQuestions(ctx context.Context, sessionID string) 
 	for rows.Next() {
 		var q SessionQuestion
 		var optionsRaw, orderRaw []byte
-		if err := rows.Scan(&q.QuestionID, &q.QuestionText, &optionsRaw, &orderRaw, &q.DisplayOrder); err != nil {
+		if err := rows.Scan(&q.QuestionID, &q.QuestionText, &optionsRaw, &orderRaw, &q.DisplayOrder, &q.SelectedDisplayIndex); err != nil {
 			return nil, err
 		}
 		var options []string
@@ -285,4 +286,37 @@ func (r *Repository) SubmitSession(ctx context.Context, sessionID string, score 
 		UPDATE assessment_sessions SET status = 'submitted', submitted_at = now(), score = $2, passed = $3 WHERE id = $1
 	`, sessionID, score, passed)
 	return err
+}
+
+func (r *Repository) ListMyAssessments(ctx context.Context, userID string) ([]MyAssessment, error) {
+	query := `
+		SELECT a.id, a.title, a.question_count, a.duration_minutes, a.start_time, a.end_time,
+		       s.id, COALESCE(s.status, 'not_started'), s.expires_at
+		FROM assessment_participants ap
+		JOIN assessments a ON a.id = ap.assessment_id
+		LEFT JOIN assessment_sessions s ON s.assessment_id = a.id AND s.user_id = ap.user_id
+		WHERE ap.user_id = $1 AND a.status = 'published'
+		ORDER BY a.start_time DESC
+	`
+	rows, err := r.pool.Query(ctx, query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	list := []MyAssessment{}
+	for rows.Next() {
+		var m MyAssessment
+		if err := rows.Scan(&m.ID, &m.Title, &m.QuestionCount, &m.DurationMinutes, &m.StartTime, &m.EndTime, &m.SessionID, &m.SessionStatus, &m.ExpiresAt); err != nil {
+			return nil, err
+		}
+		list = append(list, m)
+	}
+	return list, rows.Err()
+}
+
+func (r *Repository) GetResultReleaseAt(ctx context.Context, assessmentID string) (*time.Time, error) {
+	var t *time.Time
+	err := r.pool.QueryRow(ctx, `SELECT result_release_at FROM assessments WHERE id = $1`, assessmentID).Scan(&t)
+	return t, err
 }

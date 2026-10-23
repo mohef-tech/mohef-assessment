@@ -78,10 +78,32 @@ func (h *Handler) Submit(c *gin.Context) {
 	userID := c.GetString("user_id")
 	sessionID := c.Param("sessionId")
 
-	result, err := h.service.Submit(c.Request.Context(), sessionID, userID)
+	if _, err := h.service.Submit(c.Request.Context(), sessionID, userID); err != nil {
+		c.JSON(errStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	view, err := h.service.GetResult(c.Request.Context(), sessionID, userID)
 	if err != nil {
 		c.JSON(errStatus(err), gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, result)
+	c.JSON(http.StatusOK, view)
+}
+
+func (h *Handler) ListMine(c *gin.Context) {
+	list, err := h.service.ListMine(c.Request.Context(), c.GetString("user_id"))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch assessments"})
+		return
+	}
+	c.JSON(http.StatusOK, list)
+}
+
+func (h *Handler) GetResult(c *gin.Context) {
+	view, err := h.service.GetResult(c.Request.Context(), c.Param("sessionId"), c.GetString("user_id"))
+	if err != nil {
+		c.JSON(errStatus(err), gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, view)
 }

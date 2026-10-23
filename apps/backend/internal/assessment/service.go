@@ -1,6 +1,9 @@
 package assessment
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 type Service struct {
 	repo *Repository
@@ -77,4 +80,8 @@ func (s *Service) Publish(ctx context.Context, assessmentID string) error {
 	}
 
 	return s.repo.Publish(ctx, assessmentID)
+}
+
+func (s *Service) SetResultRelease(ctx context.Context, id string, releaseAt *time.Time) error {
+	return s.repo.SetResultRelease(ctx, id, releaseAt)
 }
