@@ -40,7 +40,14 @@ docker compose up --build
 curl http://localhost:8080/health
 ```
 
+## Untuk Siapa
+
+Mohef Assessment dibangun untuk lembaga pendidikan, penyelenggara ujian, dan perusahaan yang mengadakan seleksi: ujian tetap berjalan meski internet di lokasi tidak stabil, lalu tersinkron ke pusat saat koneksi kembali.
+
+## Butuh Platform Ujian Serupa?
+
+Mohef Tech membangun platform ujian digital (CBT/assessment) yang tahan terhadap koneksi tidak stabil, lengkap dengan bank soal, penilaian otomatis, dan pelaporan hasil. Konsultasikan kebutuhan ujian Anda lewat WhatsApp: [Hubungi Mohef Tech](https://wa.me/6282336744354).
+
 ## Roadmap
 
 Lihat bagian Roadmap di [docs/PRD.md](docs/PRD.md) untuk Phase 2–4.
-EOF
